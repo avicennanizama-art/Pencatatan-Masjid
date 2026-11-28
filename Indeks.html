@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#094b34" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Kas &amp; Donasi Program</title>
+  <link id="pwaManifest" rel="manifest" />
+  <style>
+    :root {
+      --bg-page: #f2f6f4;
+      --bg-surface: #ffffff;
+      --bg-soft: #eaf3ee;
+      --primary: #0f6b4a;
+      --primary-dark: #094b34;
+      --primary-light: #dff1e9;
+      --accent: #c59b27;
+      --accent-soft: #fbf4df;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --text-main: #18221e;
+      --text-muted: #5b6b64;
+      --border: #d8e3dd;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 16px rgba(15, 107, 74, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.45;
+      padding-bottom: 84px;
+    }
+
+    /* Header Mobile */
+    .app-bar {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #ffffff;
+      padding: 14px 16px 18px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 14px rgba(9, 75, 52, 0.2);
+    }
+
+    .app-bar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .program-switcher-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      min-height: 28px;
+      margin-bottom: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .app-bar h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.25;
+      cursor: pointer;
+    }
+
+    .app-bar p {
+      font-size: 0.78rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .icon-pill {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 38px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 0;
+    }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    /* Kartu Saldo Utama */
+    .balance-hero {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .balance-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .balance-amount {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 4px 0 12px;
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mini-box span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .mini-box strong { font-size: 0.96rem; }
+
+    /* Progress Target */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      gap: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #209c6f);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-danger { background: var(--danger); color: #fff; width: 100%; }
+    .btn-outline { background: #fff; color: var(--text-main); border: 1px solid var(--border); }
+    .btn-soft { background: var(--bg-soft); color: var(--primary-dark); }
+    .btn-xs { min-height: 34px; padding: 5px 10px; font-size: 0.78rem; }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    /* Form */
+    .type-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-soft);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    .type-btn { background: transparent; color: var(--text-muted); min-height: 40px; }
+    .type-btn.active-in { background: var(--primary); color: #fff; }
+    .type-btn.active-out { background: var(--danger); color: #fff; }
+
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; }
+
+    input[type="text"], input[type="number"], input[type="date"], select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 16px;
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      min-height: 34px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--primary-dark);
+      border: 1px solid #c8ded2;
+      font-size: 0.78rem;
+    }
+
+    .anon-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent-soft);
+      border: 1px solid #edd9a3;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+
+    .anon-box input { width: 20px; height: 20px; accent-color: var(--primary); }
+
+    /* List Item Transaksi */
+    .tx-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+
+    .tx-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .tx-name { font-weight: 700; font-size: 0.94rem; }
+    .tx-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .tx-amt-in { font-weight: 800; color: var(--primary); white-space: nowrap; }
+    .tx-amt-out { font-weight: 800; color: var(--danger); white-space: nowrap; }
+
+    .tx-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #e2ebe6;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .badge-in { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-out { background: var(--danger-soft); color: var(--danger); }
+
+    /* Program List Card di Modal Switcher */
+    .prog-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+    }
+    .prog-item.active-prog {
+      border: 2px solid var(--primary);
+      background: #f5fbf8;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 66px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 50;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.05);
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--text-muted);
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.72rem;
+      border-radius: 0;
+      min-height: 100%;
+      padding: 6px 4px;
+    }
+
+    .nav-btn .ico { font-size: 1.2rem; line-height: 1; }
+    .nav-btn.active { color: var(--primary); font-weight: 700; }
+
+    /* Modal Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      background: #ffffff;
+      width: 100%;
+      max-width: 540px;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      padding: 20px 16px 24px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .kwitansi-box {
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fcf9;
+      margin: 12px 0;
+    }
+
+    .kwitansi-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #18221e;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      z-index: 200;
+      display: none;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .app-bar, .container, .bottom-nav, .toast { display: none !important; }
+      .modal-backdrop { position: static; background: none; display: block !important; }
+      .modal-sheet { max-width: 100%; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-bar">
+    <div class="app-bar-top">
+      <div style="min-width:0;">
+        <button class="program-switcher-btn" onclick="openModal('programsModal')">
+          📂 Ganti / Buat Program Baru ▾
+        </button>
+        <h1 id="hdrProgram" onclick="openSettings()" title="Ketuk untuk ubah nama program">Program Pengadaan</h1>
+        <p id="hdrOrg">Masjid Nurul Fajri</p>
+      </div>
+      <button class="icon-pill" onclick="openSettings()">⚙️ Ubah Program</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: BERANDA -->
+    <section id="tab-home" class="tab-view active">
+      <div class="balance-hero">
+        <div class="balance-label">Saldo Kas Tersedia</div>
+        <div class="balance-amount" id="valBalance">Rp 0</div>
+        <div class="mini-stats">
+          <div class="mini-box">
+            <span>💚 Donasi / Kas Masuk</span>
+            <strong style="color:var(--primary);" id="valIncome">Rp 0</strong>
+          </div>
+          <div class="mini-box">
+            <span>❤️ Realisasi Keluar</span>
+            <strong style="color:var(--danger);" id="valExpense">Rp 0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span>🎯 Progres Target Dana</span>
+          <span style="color:var(--primary);" id="valPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="barProgress"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="valTarget">Target: Rp 0</span>
+          <span id="valEstUnit">Saldo ±0 unit</span>
+        </div>
+      </div>
+
+      <div class="quick-grid">
+        <button class="btn-primary" onclick="goAdd('income')">+ Catat Masuk</button>
+        <button class="btn-outline" onclick="goAdd('expense')">− Catat Keluar</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span>Transaksi Terbaru</span>
+          <button class="btn-soft btn-xs" onclick="switchTab('list')">Lihat Semua</button>
+        </div>
+        <div id="recentList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FORM INPUT -->
+    <section id="tab-form" class="tab-view">
+      <div class="card">
+        <div class="card-head">
+          <span id="formTitle">Catat Transaksi Baru</span>
+          <button class="btn-outline btn-xs" id="btnCancelEdit" style="display:none;" onclick="resetForm()">Batal</button>
+        </div>
+
+        <div class="type-switch">
+          <button type="button" class="type-btn active-in" id="swIn" onclick="setType('income')">+ Kas / Donasi Masuk</button>
+          <button type="button" class="type-btn" id="swOut" onclick="setType('expense')">− Pengeluaran</button>
+        </div>
+
+        <form onsubmit="saveTx(event)">
+          <input type="hidden" id="editId" />
+          <div class="form-group">
+            <label for="fDate">Tanggal</label>
+            <input type="date" id="fDate" required />
+          </div>
+          <div class="form-group">
+            <label for="fName" id="lblName">Nama Penyumbang / Donatur</label>
+            <input type="text" id="fName" placeholder="Contoh: Bpk. Ahmad / Keluarga..." required />
+          </div>
+          <div class="form-group">
+            <label for="fCat">Kategori / Pos Anggaran</label>
+            <select id="fCat"></select>
+          </div>
+          <div class="form-group">
+            <label for="fAmount">Nominal (Rp)</label>
+            <input type="number" inputmode="numeric" id="fAmount" min="1" placeholder="100000" required />
+            <div class="chips">
+              <button type="button" class="chip" onclick="addAmt(50000)">+50rb</button>
+              <button type="button" class="chip" onclick="addAmt(100000)">+100rb</button>
+              <button type="button" class="chip" onclick="addAmt(250000)">+250rb</button>
+              <button type="button" class="chip" onclick="addAmt(500000)">+500rb</button>
+              <button type="button" class="chip" onclick="addAmt(1000000)">+1jt</button>
+            </div>
+          </div>
+          <div class="anon-box" id="rowAnon">
+            <input type="checkbox" id="fAnon" />
+            <label for="fAnon" style="margin:0; font-weight:500;">
+              Samarkan jadi <strong>"Hamba Allah"</strong> saat salin laporan WA
+            </label>
+          </div>
+          <div class="form-group">
+            <label for="fNote">Catatan / Metode Pembayaran</label>
+            <input type="text" id="fNote" placeholder="Transfer / Tunai / Keterangan tambahan..." />
+          </div>
+          <button type="submit" class="btn-primary" id="btnSubmit">💾 Simpan Kas Masuk</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: RIWAYAT LENGKAP -->
+    <section id="tab-list" class="tab-view">
+      <div class="card" style="padding:12px;">
+        <input type="text" id="searchBox" placeholder="🔍 Cari nama, kategori, atau catatan..." oninput="render()" />
+        <div style="display:flex; gap:6px; margin-top:10px;">
+          <button class="btn-soft btn-xs" style="flex:1;" onclick="setFilter('all')">Semua</button>
+          <button class="btn-soft btn-xs" style="flex:1;" onclick="setFilter('income')">Masuk</button>
+          <button class="btn-soft btn-xs" style="flex:1;" onclick="setFilter('expense')">Keluar</button>
+        </div>
+      </div>
+      <div id="fullList"></div>
+    </section>
+
+    <!-- TAB 4: LAPORAN & BACKUP -->
+    <section id="tab-report" class="tab-view">
+      <div class="card">
+        <div class="card-head"><span>📤 Laporan &amp; Arsip Program Aktif</span></div>
+        <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:14px;">
+          Bagikan rekap kas ke grup WhatsApp atau unduh file <strong>CSV</strong> untuk diunggah ke Google Drive.
+        </p>
+        <div style="display:grid; gap:10px;">
+          <button class="btn-primary" onclick="copyWAReport()">📋 Salin Laporan WhatsApp</button>
+          <button class="btn-outline" onclick="exportCSV()">📊 Download File CSV (Google Drive)</button>
+          <button class="btn-outline" onclick="backupJSON()">💾 Backup Semua Program (.JSON)</button>
+          <button class="btn-outline" onclick="document.getElementById('fileRestore').click()">📂 Pulihkan dari File (.JSON)</button>
+          <input type="file" id="fileRestore" accept=".json,application/json" style="display:none" onchange="restoreJSON(event)" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- NAVIGASI BAWAH -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><span class="ico">🏠</span>Beranda</button>
+    <button class="nav-btn" id="nav-form" onclick="switchTab('
